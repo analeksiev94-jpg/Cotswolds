@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Твоят коледен подарък… 🎄✨ и нашето следващо приключение</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts with full Cyrillic support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF6F0',
+            cream: '#F3ECE1',
+            forest: '#2C3E2D',
+            'forest-light': '#3D543F',
+            gold: '#C5A059',
+            'gold-soft': '#DFC58E',
+            espresso: '#2B2520',
+            muted: '#6E6256',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
+            display: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth scrolling and base parchment texture feel */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #FAF6F0;
+      color: #2B2520;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(197, 160, 89, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(44, 62, 45, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(197, 160, 89, 0.07) 0%, transparent 50%);
+      overflow-x: hidden;
+    }
+
+    /* Gentle falling snow canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Subtle gold divider with center diamond */
+    .gold-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 1.5rem auto;
+      max-width: 240px;
+    }
+    .gold-divider::before,
+    .gold-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #C5A059, transparent);
+    }
+    .gold-diamond {
+      width: 8px;
+      height: 8px;
+      background-color: #C5A059;
+      transform: rotate(45deg);
+      border-radius: 1px;
+      opacity: 0.9;
+    }
+
+    /* Storybook Polaroid Frame */
+    .storybook-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(197, 160, 89, 0.28);
+      box-shadow: 0 12px 30px -10px rgba(43, 37, 32, 0.12), 0 4px 10px -4px rgba(197, 160, 89, 0.15);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .storybook-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px -12px rgba(44, 62, 45, 0.18), 0 6px 14px -4px rgba(197, 160, 89, 0.25);
+    }
+
+    /* Soft twinkle animation for stars/lights */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .twinkle {
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    .twinkle-delay {
+      animation: twinkle 3.8s ease-in-out 1.2s infinite;
+    }
+
+    /* Floating music bar pulse */
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(197, 160, 89, 0); }
+    }
+    .music-pulse {
+      animation: softPulse 2.6s infinite;
+    }
+
+    /* Fade in on load */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .fade-in-up {
+      animation: fadeInUp 0.9s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold/30 selection:text-forest">
+
+  <!-- Gentle Falling Snow Canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main Wrapper -->
+  <main class="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 pt-6 pb-28">
+
+    <!-- Top Music Control Card (Sleek & Mobile-Friendly) -->
+    <div class="mb-8 fade-in-up">
+      <div class="bg-forest text-parchment rounded-2xl p-3.5 sm:p-4 shadow-lg border border-gold/30">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <button
+              id="music-toggle-btn"
+              type="button"
+              class="flex items-center gap-2.5 text-left group w-full focus:outline-none"
+              aria-expanded="false"
+            >
+              <span
+                id="music-icon-wrap"
+                class="flex-shrink-0 w-10 h-10 rounded-full bg-gold/20 border border-gold/60 flex items-center justify-center text-gold text-base music-pulse transition-colors group-hover:bg-gold group-hover:text-forest"
+              >
+                🎵
+              </span>
+              <span class="min-w-0">
+                <span class="block font-serif text-base sm:text-lg font-semibold leading-tight text-parchment truncate">
+                  Hans Zimmer — The Holiday (Maestro)
+                </span>
+                <span class="block text-[11px] sm:text-xs text-gold-soft/90 mt-0.5 leading-snug">
+                  Натисни за музикална атмосфера (The Holiday – Surrey/Cotswolds vibe)
+                </span>
+              </span>
+            </button>
+          </div>
+          <button
+            id="music-action-pill"
+            type="button"
+            class="flex-shrink-0 px-3 py-1.5 rounded-full bg-gold text-forest text-xs font-semibold tracking-wide hover:bg-gold-soft transition-colors cursor-pointer"
+          >
+            Пусни
+          </button>
+        </div>
+
+        <!-- Expandable YouTube Player Container (User-triggered) -->
+        <div id="music-player-container" class="hidden mt-3 pt-3 border-t border-gold/20">
+          <div class="relative w-full overflow-hidden rounded-xl bg-black/40 aspect-video shadow-inner">
+            <iframe
+              id="zimmer-iframe"
+              class="w-full h-full"
+              src=""
+              title="Hans Zimmer — Maestro (The Holiday Soundtrack)"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <header class="text-center mb-10 fade-in-up">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cream border border-gold/40 text-forest text-xs font-medium tracking-wider uppercase mb-5 shadow-sm">
+        <span class="twinkle">✦</span>
+        <span>Коледна изненада • 2026</span>
+        <span class="twinkle-delay">✦</span>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-4xl md:text-[2.65rem] font-bold text-forest leading-tight tracking-tight px-1">
+        „Твоят коледен подарък… 🎄✨ и нашето следващо приключение“
+      </h1>
+
+      <div class="gold-divider">
+        <span class="gold-diamond"></span>
+      </div>
+
+      <!-- Info Block / Subtitle -->
+      <div class="inline-block bg-white/80 backdrop-blur-sm border border-gold/35 rounded-2xl px-5 py-3 shadow-sm">
+        <p class="font-serif text-lg sm:text-xl text-espresso font-semibold tracking-wide">
+          20–23 март 2027 • Котсуолдс, Великобритания • Cozy Cottage Experience
+        </p>
+      </div>
+    </header>
+
+    <!-- LIVE COUNTDOWN TIMER -->
+    <section class="mb-12 fade-in-up" aria-label="Обратно броене до пътуването">
+      <div class="bg-forest text-parchment rounded-3xl p-6 sm:p-8 shadow-xl border border-gold/30 relative overflow-hidden">
+        <!-- Subtle decorative corner glow -->
+        <div class="absolute -top-12 -right-12 w-36 h-36 bg-gold/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-36 h-36 bg-gold/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <p class="text-center font-serif italic text-xl sm:text-2xl text-gold-soft mb-5">
+          Остават до нашето пътуване:
+        </p>
+
+        <div id="countdown-grid" class="grid grid-cols-4 gap-2.5 sm:gap-4 text-center">
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl py-3.5 sm:py-4 px-1 border border-gold/25">
+            <span id="cd-days" class="block font-display text-2xl sm:text-4xl font-bold text-parchment tabular-nums">--</span>
+            <span class="block text-[11px] sm:text-xs uppercase tracking-wider text-gold-soft mt-1">Дни</span>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl py-3.5 sm:py-4 px-1 border border-gold/25">
+            <span id="cd-hours" class="block font-display text-2xl sm:text-4xl font-bold text-parchment tabular-nums">--</span>
+            <span class="block text-[11px] sm:text-xs uppercase tracking-wider text-gold-soft mt-1">Часа</span>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl py-3.5 sm:py-4 px-1 border border-gold/25">
+            <span id="cd-minutes" class="block font-display text-2xl sm:text-4xl font-bold text-parchment tabular-nums">--</span>
+            <span class="block text-[11px] sm:text-xs uppercase tracking-wider text-gold-soft mt-1">Минути</span>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl py-3.5 sm:py-4 px-1 border border-gold/25">
+            <span id="cd-seconds" class="block font-display text-2xl sm:text-4xl font-bold text-parchment tabular-nums">--</span>
+            <span class="block text-[11px] sm:text-xs uppercase tracking-wider text-gold-soft mt-1">Секунди</span>
+          </div>
+        </div>
+
+        <p id="countdown-message" class="hidden text-center font-serif text-xl text-gold-soft mt-4">
+          Време е за камина, чай и почивка в Котсуолдс! 🏡✨
+        </p>
+      </div>
+    </section>
+
+    <!-- THE FINAL POEM SECTION -->
+    <section class="mb-14 fade-in-up" aria-label="Стихотворение">
+      <div class="relative bg-white/95 rounded-3xl p-7 sm:p-10 shadow-lg border border-gold/35">
+        <!-- Decorative top quote / ornament -->
+        <div class="text-center mb-4 text-gold text-2xl leading-none select-none">❦</div>
+
+        <div class="font-serif text-[1.22rem] sm:text-[1.38rem] leading-[1.85] text-espresso text-center space-y-1">
+          <p>
+            Под елхата няма кутия, няма и панделка голяма,<br />
+            но има обещание за приказна пролетна дрямка.<br />
+            Коледа носи тихичък знак,<br />
+            че щом снегът се стопи и дойде пролетта пак,<br />
+            ще тръгнем към място с камина и чар —<br />
+            точно за рождения ти ден да сме там.<br />
+            Там къщите каменни, зелено навред,<br />
+            и времето сякаш ще тръгне напред…<br />
+            но много по-бавно, без бързане, с чай,<br />
+            като в някой английски, уютен рай.<br />
+            Ще четем книги на спокойствие до камината — без нито дума за работа и апартаменти.<br />
+            И важно уточнение — сложи си го в ума:<br />
+            без маратони, без график и тичане в праха!<br />
+            Без излишна илюзия — отиваме на почивка, не на екскурзия!
+          </p>
+        </div>
+
+        <div class="gold-divider mt-6 mb-1">
+          <span class="gold-diamond"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ILLUSTRATED GALLERY (Storybook Polaroid Style) -->
+    <section class="mb-12 fade-in-up" aria-label="Илюстрована галерия">
+      <div class="text-center mb-7">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-forest">
+          Малък поглед към нашата приказка
+        </h2>
+        <p class="text-sm text-muted mt-1.5">
+          Докосни някоя от илюстрациите, за да я разгледаш на цял екран
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <!-- Card 1 -->
+        <figure class="storybook-card rounded-2xl p-3 pb-4 cursor-pointer" data-img="img1.jpg" data-caption="Пристигането пред нашата каменна къщичка">
+          <div class="relative overflow-hidden rounded-xl bg-cream aspect-[4/5]">
+            <img
+              src="img1.jpg"
+              alt="Пристигането пред нашата каменна къщичка"
+              class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+              onerror="handleImgError(this, 'img1.jpg', '🏡')"
+            />
+          </div>
+          <figcaption class="font-serif text-lg font-semibold text-forest text-center mt-3 leading-snug px-1">
+            Пристигането пред нашата каменна къщичка
+          </figcaption>
+        </figure>
+
+        <!-- Card 2 -->
+        <figure class="storybook-card rounded-2xl p-3 pb-4 cursor-pointer" data-img="img2.jpg" data-caption="Четене край камината без нито дума за работа">
+          <div class="relative overflow-hidden rounded-xl bg-cream aspect-[4/5]">
+            <img
+              src="img2.jpg"
+              alt="Четене край камината без нито дума за работа"
+              class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+              onerror="handleImgError(this, 'img2.jpg', '🔥')"
+            />
+          </div>
+          <figcaption class="font-serif text-lg font-semibold text-forest text-center mt-3 leading-snug px-1">
+            Четене край камината без нито дума за работа
+          </figcaption>
+        </figure>
+
+        <!-- Card 3 -->
+        <figure class="storybook-card rounded-2xl p-3 pb-4 cursor-pointer" data-img="img3.jpg" data-caption="Тиха разходка из китното селце">
+          <div class="relative overflow-hidden rounded-xl bg-cream aspect-[4/5]">
+            <img
+              src="img3.jpg"
+              alt="Тиха разходка из китното селце"
+              class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+              onerror="handleImgError(this, 'img3.jpg', '🌼')"
+            />
+          </div>
+          <figcaption class="font-serif text-lg font-semibold text-forest text-center mt-3 leading-snug px-1">
+            Тиха разходка из китното селце
+          </figcaption>
+        </figure>
+
+        <!-- Card 4 -->
+        <figure class="storybook-card rounded-2xl p-3 pb-4 cursor-pointer" data-img="img4.jpg" data-caption="Holiday, not a tour — почивка, не екскурзия">
+          <div class="relative overflow-hidden rounded-xl bg-cream aspect-[4/5]">
+            <img
+              src="img4.jpg"
+              alt="Holiday, not a tour — почивка, не екскурзия"
+              class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+              onerror="handleImgError(this, 'img4.jpg', '☕')"
+            />
+          </div>
+          <figcaption class="font-serif text-lg font-semibold text-forest text-center mt-3 leading-snug px-1">
+            Holiday, not a tour — почивка, не екскурзия
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center pt-6 pb-4">
+      <div class="gold-divider mb-5">
+        <span class="gold-diamond"></span>
+      </div>
+      <p class="font-serif text-lg sm:text-xl text-forest font-semibold">
+        С любов, за Коледа 2026 • Отиваме на почивка, не на екскурзия ❤️
+      </p>
+    </footer>
+  </main>
+
+  <!-- LIGHTBOX MODAL FOR IMAGES -->
+  <div
+    id="lightbox-modal"
+    class="fixed inset-0 z-50 hidden bg-espresso/90 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-caption"
+  >
+    <div class="relative max-w-lg w-full bg-white rounded-2xl p-3 sm:p-4 shadow-2xl border border-gold/40">
+      <button
+        id="lightbox-close"
+        type="button"
+        class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-forest text-parchment border border-gold/60 flex items-center justify-center shadow-lg hover:bg-forest-light transition-colors text-lg leading-none cursor-pointer"
+        aria-label="Затвори"
+      >
+        ×
+      </button>
+      <div class="overflow-hidden rounded-xl bg-cream">
+        <img id="lightbox-img" src="" alt="" class="w-full max-h-[75vh] object-contain mx-auto" />
+      </div>
+      <p id="lightbox-caption" class="font-serif text-lg font-semibold text-forest text-center mt-3 px-2"></p>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       1. GRACEFUL FALLBACK FOR LOCAL IMAGES
+       ========================================= */
+    function handleImgError(imgEl, filename, emoji) {
+      // Prevent infinite error loop
+      imgEl.onerror = null;
+
+      // Polished SVG placeholder styled in the Cotswolds palette
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+          <rect width="400" height="500" fill="#F3ECE1" />
+          <rect x="18" y="18" width="364" height="464" rx="18" fill="none" stroke="#C5A059" stroke-width="2" stroke-dasharray="6 6" opacity="0.7" />
+          <text x="200" y="215" font-size="64" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+          <text x="200" y="290" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#2C3E2D" text-anchor="middle">${filename}</text>
+          <text x="200" y="325" font-family="Arial, sans-serif" font-size="14" fill="#6E6256" text-anchor="middle">Постави файла в същата папка</text>
+        </svg>
+      `;
+      imgEl.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    /* =========================================
+       2. LIVE COUNTDOWN TO MARCH 20, 2027 00:00
+       ========================================= */
+    const targetDate = new Date('2027-03-20T00:00:00').getTime();
+
+    function updateCountdown() {
+      const now = Date.now();
+      const distance = targetDate - now;
+
+      const daysEl = document.getElementById('cd-days');
+      const hoursEl = document.getElementById('cd-hours');
+      const minutesEl = document.getElementById('cd-minutes');
+      const secondsEl = document.getElementById('cd-seconds');
+      const gridEl = document.getElementById('countdown-grid');
+      const msgEl = document.getElementById('countdown-message');
+
+      if (distance <= 0) {
+        if (gridEl) gridEl.classList.add('hidden');
+        if (msgEl) msgEl.classList.remove('hidden');
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      daysEl.textContent = String(days);
+      hoursEl.textContent = String(hours).padStart(2, '0');
+      minutesEl.textContent = String(minutes).padStart(2, '0');
+      secondsEl.textContent = String(seconds).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    /* =========================================
+       3. MUSIC PLAYER TOGGLE (Hans Zimmer - Maestro)
+       ========================================= */
+    const musicToggleBtn = document.getElementById('music-toggle-btn');
+    const musicActionPill = document.getElementById('music-action-pill');
+    const musicContainer = document.getElementById('music-player-container');
+    const zimmerIframe = document.getElementById('zimmer-iframe');
+    const musicIconWrap = document.getElementById('music-icon-wrap');
+
+    // YouTube embed for Hans Zimmer - "Maestro" (The Holiday OST)
+    const zimmerEmbedUrl = 'https://www.youtube.com/embed/iA8v1k54f4Q?autoplay=1&loop=1&playlist=iA8v1k54f4Q&rel=0';
+    let isMusicOpen = false;
+
+    function toggleMusicPlayer() {
+      isMusicOpen = !isMusicOpen;
+      if (isMusicOpen) {
+        zimmerIframe.src = zimmerEmbedUrl;
+        musicContainer.classList.remove('hidden');
+        musicActionPill.textContent = 'Спри';
+        musicToggleBtn.setAttribute('aria-expanded', 'true');
+        musicIconWrap.classList.remove('music-pulse');
+      } else {
+        zimmerIframe.src = '';
+        musicContainer.classList.add('hidden');
+        musicActionPill.textContent = 'Пусни';
+        musicToggleBtn.setAttribute('aria-expanded', 'false');
+        musicIconWrap.classList.add('music-pulse');
+      }
+    }
+
+    musicToggleBtn.addEventListener('click', toggleMusicPlayer);
+    musicActionPill.addEventListener('click', toggleMusicPlayer);
+
+    /* =========================================
+       4. LIGHTBOX MODAL FOR GALLERY
+       ========================================= */
+    const lightboxModal = document.getElementById('lightbox-modal');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('.storybook-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const imgInside = card.querySelector('img');
+        const caption = card.getAttribute('data-caption') || '';
+        if (imgInside) {
+          lightboxImg.src = imgInside.src;
+          lightboxImg.alt = caption;
+          lightboxCaption.textContent = caption;
+          lightboxModal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+      });
+    });
+
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !lightboxModal.classList.contains('hidden')) {
+        closeLightbox();
+      }
+    });
+
+    /* =========================================
+       5. GENTLE FALLING SNOW EFFECT (Canvas)
+       ========================================= */
+    window.addEventListener('load', () => {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let flakes = [];
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function createFlakes() {
+        const count = Math.min(45, Math.floor(window.innerWidth / 22));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.2 + 1.0,
+          speedY: Math.random() * 0.65 + 0.25,
+          speedX: (Math.random() - 0.5) * 0.35,
+          opacity: Math.random() * 0.55 + 0.25,
+        }));
+      }
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, width, height);
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 250, 240, ${f.opacity})`;
+          ctx.fill();
+
+          f.y += f.speedY;
+          f.x += f.speedX;
+
+          if (f.y > height + 5) {
+            f.y = -5;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 5) f.x = -5;
+          if (f.x < -5) f.x = width + 5;
+        }
+        requestAnimationFrame(drawSnow);
+      }
+
+      resizeCanvas();
+      createFlakes();
+      drawSnow();
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        createFlakes();
+      });
+    });
+  </script>
+</body>
+</html>
